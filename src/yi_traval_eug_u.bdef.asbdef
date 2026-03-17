@@ -1,0 +1,59 @@
+unmanaged implementation in class zbp_i_traval_eug_u unique;
+strict ( 2 );
+
+define behavior for YI_TRAVAL_EUG_U alias Travel
+implementation in class  zbp_traval_eug_u unique
+late numbering
+lock master
+authorization master ( global )
+etag master LastChangedAt //이렇게 하면 travel에서 read가 정의되어있어야한다.
+{
+  create ( authorization : global );
+  update;
+  delete;
+  field ( readonly ) TravelID, LastChangedAt;
+  field ( mandatory ) AgencyID, CustomerID, BeginDate, EndDate;
+  association _Booking { create (features : instance); } //instance feature control지정 instance의 값에 따라 상태 조절
+  mapping for /dmo/travel control /dmo/s_travel_intx  //bo와 실제 tavle이 다를때 mapping을 하고, boolean인 control도 지정한다.
+    {                                                 //yi_travel에서 select한 것을 as 로 rename해서, 나중에 transaction buffer에서 작업할때,
+      AgencyID      = agency_id;                      //corresponding을 할때 사용하기 위함(실제 저장해야하는 table의 필드가 다르므로)
+      BeginDate     = begin_date;
+      BookingFee    = booking_fee;
+      CurrencyCode  = currency_code;
+      CustomerID    = customer_id;
+      EndDate       = end_date;
+      LastChangedAt = lastchangedat;
+      Memo          = description;
+      Status        = status;
+      TotalPrice    = total_price;
+      TravelID      = travel_id;
+    }
+
+
+}
+
+define behavior for YI_BOOKING_EUG_U alias Booking
+implementation in class  zbp_booking_eug_u unique
+late numbering
+lock dependent by _Travel  //별도로 lock method를 여기서 지정하지 않고 edit시에 travel의 lock을 호출해서 전체 lock을 사용하겠다는 뜻
+authorization dependent by _Travel
+etag dependent by _Travel //이렇게 하면 booking에서 rba_booking이 impl되어있어야한다.
+{
+  update;
+  delete;
+  field ( readonly ) TravelID, BookingID;
+  field ( mandatory ) BookingDate, CustomerID, AirlineID, ConnectionID, FlightDate;
+  association _Travel;
+    mapping for /dmo/booking control /dmo/s_booking_intx
+    {
+      AirlineID    = carrier_id;
+      BookingDate  = booking_date;
+      BookingID    = booking_id;
+      ConnectionID = connection_id;
+      CurrencyCode = currency_code;
+      CustomerID   = customer_id;
+      FlightDate   = flight_date;
+      FlightPrice  = flight_price;
+      TravelID     = travel_id;
+    }
+}

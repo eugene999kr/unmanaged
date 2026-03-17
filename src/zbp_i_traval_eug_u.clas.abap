@@ -1,0 +1,5 @@
+CLASS zbp_i_traval_eug_u DEFINITION PUBLIC ABSTRACT FINAL FOR BEHAVIOR OF yi_traval_eug_u.
+ENDCLASS.
+
+CLASS zbp_i_traval_eug_u IMPLEMENTATION.
+ENDCLASS.
